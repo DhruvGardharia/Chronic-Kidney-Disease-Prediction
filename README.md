@@ -40,7 +40,19 @@
 To run app, run the following command
 
 ```bash
-  python app.run
+  cd Chronic-Kidney-Disease-Prediction-Project
+  python3 -m venv venv
+  source venv/bin/activate
+  pip install --upgrade pip
+  pip install -r requirements.txt
+  python model.py
+  python app.py
+```
+
+Open this URL in browser:
+
+```bash
+http://127.0.0.1:5000/
 ```
 
   

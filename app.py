@@ -24,8 +24,9 @@ def predict():
 
         values = np.array([[sg, htn, hemo, dm, al, appet, rc, pc]])
         prediction = model.predict(values)
+        prediction_value = int(prediction[0])
 
-        return render_template('result.html', prediction=prediction)
+        return render_template('result.html', prediction=prediction_value)
 
 
 if __name__ == "__main__":
