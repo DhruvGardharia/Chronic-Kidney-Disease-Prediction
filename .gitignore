@@ -45,6 +45,6 @@ Thumbs.db
 .env
 .env.*
 
-# Generated model artifact (can be recreated with model.py)
-Kidney.pkl
-*.pkl
+# # Generated model artifact (can be recreated with model.py)
+# Kidney.pkl
+# *.pkl
