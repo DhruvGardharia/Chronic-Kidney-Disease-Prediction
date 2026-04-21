@@ -1,104 +1,644 @@
 <!DOCTYPE html>
-
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
-    <title>Chronic Kidney Disease Model</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chronic Kidney Disease Prediction</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
 
-    <!-- External CSS -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<body>
+    <div class="background"></div>
+    
+    <div class="page-container">
+        <div class="accuracy-button-container">
+            <button class="accuracy-btn" onclick="showAccuracyModal()">
+                <i class="fas fa-chart-pie"></i> Model Accuracy
+            </button>
+        </div>
+
+        <div class="header">
+            <h1 class="heading_font">
+                <i class="fas fa-heartbeat"></i> Chronic Kidney Disease Prediction
+            </h1>
+            <p class="subtitle">Enter your medical parameters for prediction</p>
+        </div>
+
+        <div class="form-card">
+            <form action="{{ url_for('predict') }}" method="POST" class="form-content">
+                
+                <div class="form-group">
+                    <label for="first">Specific Gravity</label>
+                    <input type="text" id="first" name="sg" 
+                           placeholder="e.g., 1.020" 
+                           class="form-input" required>
+                    <small class="hint">Range: 1.005 - 1.025</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="second">Hypertension</label>
+                    <select id="second" name="htn" class="form-input" required>
+                        <option value="">Select...</option>
+                        <option value="1">Yes (1)</option>
+                        <option value="0">No (0)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="third">Hemoglobin Level (gms)</label>
+                    <input type="text" id="third" name="hemo" 
+                           placeholder="e.g., 12.5" 
+                           class="form-input" required>
+                    <small class="hint">Enter value in grams</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="fourth">Diabetes Mellitus</label>
+                    <select id="fourth" name="dm" class="form-input" required>
+                        <option value="">Select...</option>
+                        <option value="1">Yes (1)</option>
+                        <option value="0">No (0)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="fifth">Albumin Level</label>
+                    <select id="fifth" name="al" class="form-input" required>
+                        <option value="">Select...</option>
+                        <option value="0">0</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="sixth">Appetite</label>
+                    <select id="sixth" name="appet" class="form-input" required>
+                        <option value="">Select...</option>
+                        <option value="1">Good (1)</option>
+                        <option value="0">Poor (0)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="seventh">Red Blood Cell Count (Millions/cmm)</label>
+                    <input type="text" id="seventh" name="rc" 
+                           placeholder="e.g., 4.5" 
+                           class="form-input" required>
+                    <small class="hint">Enter value in Millions/cmm</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="eight">Pus Cell</label>
+                    <select id="eight" name="pc" class="form-input" required>
+                        <option value="">Select...</option>
+                        <option value="0">Normal (0)</option>
+                        <option value="1">Abnormal (1)</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    <i class="fas fa-check-circle"></i> Predict
+                </button>
+            </form>
+        </div>
+
+        <footer class="footer">
+            <p class="footer-description">©2021 Sagar Dhandare | Chronic Kidney Disease Prediction Model</p>
+        </footer>
+    </div>
+
+    <!-- Accuracy Modal -->
+    <div id="accuracyModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Model Accuracy</h2>
+                <span class="close" onclick="closeAccuracyModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="accuracy-display">
+                    <div class="accuracy-circle">
+                        <div class="accuracy-percentage" id="accuracyPercentage">--</div>
+                        <div class="accuracy-label">Accuracy Score</div>
+                    </div>
+                    <div class="accuracy-details">
+                        <p><strong>Model Type:</strong> Random Forest Classifier</p>
+                        <p><strong>Training Accuracy:</strong> <span id="accuracyValue">Loading...</span></p>
+                        <p><strong>Dataset:</strong> Chronic Kidney Disease Dataset</p>
+                        <p><strong>Features Used:</strong> 8 Medical Parameters</p>
+                        <p class="accuracy-description">This machine learning model has been trained on a comprehensive dataset to predict the likelihood of Chronic Kidney Disease based on various medical indicators.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn" onclick="closeAccuracyModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("https://raw.githubusercontent.com/SagarDhandare/Chronic-Kidney-Disease-Prediction-Project/main/kidney.jpg");
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+            background-attachment: fixed;
+            filter: brightness(0.9);
+            z-index: -1;
+        }
+
+        .page-container {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            align-items: stretch;
+            padding: 15px;
+        }
+
+        .accuracy-button-container {
+            display: flex;
+            justify-content: flex-end;
+            padding: 15px 15px 0 15px;
+            z-index: 10;
+        }
+
+        .accuracy-btn {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1rem;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .accuracy-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 25px rgba(52, 152, 219, 0.4);
+            background: linear-gradient(135deg, #2980b9 0%, #1f618d 100%);
+        }
+
+        .accuracy-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .header {
+            text-align: center;
+            margin-top: 15px;
+            margin-bottom: 15px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        .heading_font {
+            color: white;
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .heading_font i {
+            color: #e74c3c;
+        }
+
+        .subtitle {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1rem;
+            text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.3);
+            margin: 0;
+        }
+
+        .form-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+            width: 100%;
+            max-width: 100%;
+            backdrop-filter: blur(10px);
+            animation: slideUp 0.6s ease-out;
+            margin: 0;
+        }
+
+        .form-content {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 0.85rem;
+            letter-spacing: 0.3px;
+        }
+
+        .form-input {
+            padding: 10px 12px;
+            border: 2px solid #ecf0f1;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            background-color: #f8f9fa;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #3498db;
+            background-color: white;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .form-input:hover {
+            border-color: #bdc3c7;
+        }
+
+        .hint {
+            font-size: 0.7rem;
+            color: #7f8c8d;
+            font-style: italic;
+            margin-top: 1px;
+        }
+
+        .submit-btn {
+            padding: 14px 30px;
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+            grid-column: 1 / -1;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 25px rgba(231, 76, 60, 0.4);
+            background: linear-gradient(135deg, #c0392b 0%, #a93226 100%);
+        }
+
+        .submit-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .footer {
+            margin-top: 10px;
+            padding: 15px 20px;
+            text-align: center;
+        }
+
+        .footer-description {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.85rem;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+            margin: 0;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 700px;
+            box-shadow: 0 10px 50px rgba(0, 0, 0, 0.3);
+            animation: slideInDown 0.3s ease;
+        }
+
+        @keyframes slideInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            padding: 25px;
+            border-bottom: 1px solid #ecf0f1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 15px 15px 0 0;
+            color: white;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .close {
+            color: white;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .close:hover {
+            opacity: 0.7;
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .accuracy-display {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .accuracy-circle {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            border-radius: 50%;
+            width: 200px;
+            height: 200px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            box-shadow: 0 8px 25px rgba(52, 152, 219, 0.3);
+            flex-shrink: 0;
+        }
+
+        .accuracy-percentage {
+            font-size: 3rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .accuracy-label {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .accuracy-details {
+            flex: 1;
+        }
+
+        .accuracy-details p {
+            margin: 12px 0;
+            font-size: 1rem;
+            color: #2c3e50;
+            line-height: 1.6;
+        }
+
+        .accuracy-details strong {
+            color: #2980b9;
+        }
+
+        .accuracy-description {
+            background: rgba(52, 152, 219, 0.1);
+            padding: 15px;
+            border-left: 4px solid #3498db;
+            border-radius: 5px;
+            margin-top: 20px !important;
+            font-size: 0.95rem;
+        }
+
+        .modal-footer {
+            padding: 20px 30px;
+            border-top: 1px solid #ecf0f1;
+            text-align: right;
+        }
+
+        .modal-btn {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .modal-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        @media (max-width: 600px) {
+            .modal-content {
+                width: 95%;
+                margin: 20% auto;
+            }
+
+            .modal-header {
+                padding: 20px;
+            }
+
+            .modal-header h2 {
+                font-size: 1.5rem;
+            }
+
+            .modal-body {
+                padding: 20px;
+            }
+
+            .accuracy-display {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .accuracy-circle {
+                width: 150px;
+                height: 150px;
+            }
+
+            .accuracy-percentage {
+                font-size: 2.5rem;
+            }
+
+            .accuracy-details p {
+                font-size: 0.95rem;
+            }
+        }
+            .form-content {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 900px) {
+            .form-content {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .form-card {
+                padding: 20px;
+            }
+
+            .form-content {
+                grid-template-columns: 1fr;
+            }
+
+            .heading_font {
+                font-size: 1.8rem;
+            }
+
+            .form-input {
+                padding: 10px 12px;
+            }
+        }
+    </style>
+
+    <script>
+        // Load accuracy on page load
+        function loadAccuracy() {
+            fetch('/get-accuracy')
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Accuracy loaded:', data.accuracy);
+                })
+                .catch(error => {
+                    console.error('Error loading accuracy:', error);
+                });
+        }
+
+        function showAccuracyModal() {
+            const modal = document.getElementById('accuracyModal');
+            modal.style.display = 'block';
+            
+            // Fetch accuracy from backend
+            fetch('/get-accuracy')
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Accuracy in modal:', data.accuracy);
+                    document.getElementById('accuracyPercentage').textContent = data.accuracy + '%';
+                    document.getElementById('accuracyValue').textContent = data.accuracy + '%';
+                })
+                .catch(error => {
+                    console.error('Error fetching accuracy:', error);
+                    document.getElementById('accuracyPercentage').textContent = 'Error';
+                    document.getElementById('accuracyValue').textContent = 'Unable to load';
+                });
+        }
+
+        function closeAccuracyModal() {
+            const modal = document.getElementById('accuracyModal');
+            modal.style.display = 'none';
+        }
+
+        // Close modal when clicking outside of it
+        window.onclick = function(event) {
+            const modal = document.getElementById('accuracyModal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        // Load accuracy when page loads
+        document.addEventListener('DOMContentLoaded', loadAccuracy);
+    </script>
 
 </head>
 
 <body>
-
-    <div style="color:black;" class="container">
-        <h2 class="container-heading">
-            <span class="heading_font">Chronic Kidney Disease Prediction</span>
-        </h2>
-    </div>
-
-    <div style="color:black;" class="ml-container">
-        <form action="{{ url_for('predict') }}" method="POST">
-
-            <br><br>
-
-            <h3>Specific Gravity</h3>
-            <input id="first" name="sg" placeholder="Ex: (1.005,1.010,1.015,1.020,1.025)" required>
-
-            <br>
-
-            <h3>Hyper Tension</h3>
-            <input id="second" name="htn" placeholder="Yes = 1, No = 0" required>
-
-            <br>
-
-            <h3>Hemoglobin</h3>
-            <input id="third" name="hemo" placeholder="in gms" required>
-
-            <br>
-
-            <h3>Diabetes Mellitus</h3>
-            <input id="fourth" name="dm" placeholder="Yes = 1, No = 0" required>
-
-            <br>
-
-            <h3>Albumin</h3>
-            <input id="fifth" name="al" placeholder="(0,1,2,3,4,5)" required>
-
-            <br>
-
-            <h3>Appetite</h3>
-            <input id="sixth" name="appet" placeholder="Good = 1, Poor = 0" required>
-
-            <br>
-
-            <h3>Red Blood Cell Count</h3>
-            <input id="seventh" name="rc" placeholder="in Millions/cmm" required>
-
-            <br>
-
-            <h3>Pus Cell</h3>
-            <input id="eight" name="pc" placeholder="Normal = 0, Abnormal = 1" required>
-
-            <br><br><br>
-
-            <button id="sub" type="submit">Submit</button>
-
-            <br><br><br><br>
-
-            <p class="footer-description">©2021 Sagar Dhandare</p>
-
-        </form>
-    </div>
-
-    <style>
-        body {
-            background-image: url("https://raw.githubusercontent.com/SagarDhandare/Chronic-Kidney-Disease-Prediction-Project/main/kidney.jpg");
-            background-position: center;
-            background-repeat: no-repeat;
-            background-size: 100% 100%;
-            font-family: Arial, Helvetica, sans-serif;
-            text-align: center;
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .container-heading {
-            margin: 0;
-        }
-
-        .heading_font {
-            color: black;
-            font-family: 'Pacifico', cursive;
-            font-size: 50px;
-        }
-
-        #first,
         #second,
         #third,
         #fourth,

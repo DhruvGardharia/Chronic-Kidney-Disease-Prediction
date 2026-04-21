@@ -60,9 +60,37 @@ X_train,X_test,y_train,y_test = train_test_split(X,y, test_size=0.3, random_stat
 
 # RandomForestClassifier:
 from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, confusion_matrix
 RandomForest = RandomForestClassifier()
 RandomForest = RandomForest.fit(X_train,y_train)
+
+# Calculate accuracy and other metrics
+y_pred = RandomForest.predict(X_test)
+model_accuracy = accuracy_score(y_test, y_pred)
+precision = precision_score(y_test, y_pred)
+recall = recall_score(y_test, y_pred)
+f1 = f1_score(y_test, y_pred)
+
+print(f"Model Accuracy: {model_accuracy * 100:.2f}%")
+print(f"Precision: {precision * 100:.2f}%")
+print(f"Recall: {recall * 100:.2f}%")
+print(f"F1-Score: {f1 * 100:.2f}%")
+print(f"Confusion Matrix:\n{confusion_matrix(y_test, y_pred)}")
 
 # Creating a pickle file for the classifier
 filename = 'Kidney.pkl'
 pickle.dump(RandomForest, open(filename, 'wb'))
+
+# Save accuracy and other metrics to files
+accuracy_filename = 'model_accuracy.pkl'
+pickle.dump(model_accuracy, open(accuracy_filename, 'wb'))
+
+# Save all metrics
+metrics = {
+    'accuracy': model_accuracy,
+    'precision': precision,
+    'recall': recall,
+    'f1_score': f1
+}
+metrics_filename = 'model_metrics.pkl'
+pickle.dump(metrics, open(metrics_filename, 'wb'))
